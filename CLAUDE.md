@@ -20,7 +20,7 @@ El «Hotel Monserrat» es **ficticio**: 24 habitaciones en 3 pisos (101–108, 2
 - Única carga externa: Google Fonts (Bricolage Grotesque para títulos, Figtree para texto), con fuentes de respaldo.
 - El avance de cada alumno se guarda en `localStorage`, clave `hkplanner.v1`, solo en su dispositivo. No hay nombres, cuentas ni seguimiento: fue una decisión de la docente.
 - Todo el DOM se arma con la función `h(tag, attrs, ...hijos)`. El texto ingresado por el usuario se inserta siempre con `textContent`.
-- Navegación por hash: `#rutina` (pantalla inicial), `#fondo`, `#frecuencias`, `#control`, `#hoy`.
+- Navegación por hash: `#departamento` (pantalla inicial), `#gestion`, `#operaciones`, `#ropa`, `#areas`, `#repaso`. Los hashes viejos redirigen (`OLD`): `#rutina` → operaciones, `#gobernanta` → gestion, `#fondo` y `#control` → ropa, `#frecuencias` → areas.
 - Debe verse bien en celular (400 px) y no tener scroll horizontal de página. Solo tablas y el calendario se deslizan dentro de su propio contenedor.
 
 ### Publicar un cambio
@@ -33,23 +33,26 @@ El artifact de Claude es el mismo contenido sin `<!DOCTYPE>`, `<html>`, `<head>`
 
 ## Estructura de la app
 
-Cinco pestañas. **Hoy** va última, después de Control, en amarillo (`--hoy`) y en verde oscuro cuando está activa (`--hoy-on`): pedido expreso de la docente. Las otras cuatro tienen modo **Estudiar** y modo **Practicar** (preguntas de repaso con explicación; mejor marca guardada).
+Desde el 2/11/2026 la app es un **reflejo de las presentaciones de clase**: una pestaña por unidad o parte, y cada sección abre con su número y su portada, como en las diapositivas. Seis pestañas (en celular, dos filas de tres):
 
-| Pestaña | Contenido | Funciones en el código |
+| Pestaña (`id`) | Contenido | Funciones y datos |
 | --- | --- | --- |
-| Hoy | Qué toca hacer día por día, con flechas para cambiar de fecha y casillas para tildar. Selector de puesto: Mucama, Áreas Públicas, Gobernanta y **Mi casa**. Las tareas enlazan a los procedimientos de las otras pestañas; la Gobernanta ve además los bloqueos activos y los partes urgentes. En Mi casa el alumno carga sus propias tareas con frecuencia (diaria, día por medio, semanal, quincenal, mensual). | `vHoy`, `HOY`, `dueOn`, `goTo`, `calIdx`; estado en `S.hoy`, `S.casa`, `S.puesto` |
-| Rutina | Seis procedimientos, en el orden de la clase: habitación ocupada (FEHGRA, 10 pasos y 40 subpasos numerados), habitación de salida (FEHGRA, 8 pasos), baño (FEHGRA, 7 pasos), armado de cama (6 capas), turn down (FEHGRA, 11 pasos, con técnica del triángulo y tres niveles) y habitación no rentada (Simón, 8 pasos). Debajo, siguiendo la PPT de la Unidad 6 (II): la mucama (presentación personal, tareas, rutina diaria, por qué revisar las libres, Olmo Garre); carro, tríada y office; paños, herramientas, los 8 productos con dónde y cómo, Los SÍ / Los No, escala de pH, abrasivos, ceras y lustramuebles; estados de habitación; No molestar con la actualización; tarjetas, situaciones al ingresar y novedades obligatorias; dotación estándar; nombres de los puestos, convenio, runner y valet; prioridades según ocupación. En Practicar: ordenar pasos (ocupada, salida, baño, cama y turn down). | `vRutina`, `orderGame`, `box`, `wide`, datos en `RUT`, `PROD`, `CODES` |
-| A fondo | Limpieza profunda anual; plano de bloqueos con reglas según ocupación y check-list de precauciones; rotación de colchones con esquema; habitación no rentada. | `vFondo`, `matSVG`, `PREC` |
-| Frecuencias | Matriz del lobby; proyección quincenal tipo calendario; recorrido de la brigada turno mañana; zonas nobles; tres planillas tipo que se abren con un clic. | `vFrec`, `calendar`, `FREQ`, `CAL_*`, `BRIG`, `NOBLES`, `PLAN` |
-| Control | Parte de avería (no se guarda sin sus cinco datos); trabajos pendientes; control de calidad S/R/D/F que genera órdenes; mantenimiento preventivo; prácticas ambientales. | `vControl`, `QC` |
+| El departamento (`departamento`) | Unidad 5, § 5.1 a 5.10: concepto, funciones y objetivos, organigramas, Cuarto de Blancos, cinco áreas, Room Manager, Ama de Llaves (tiempo, pirámide invertida, profesiograma, llaves maestras), departamentos, relación con Recepción y Reservas (listado de primera hora, cambio de habitación, cruce de cierre con casillas), otros departamentos, ergonomía, imagen profesional, experiencia del huésped. | `vU5`, `U5`, `RUT.cierre` |
+| Gestión de pisos (`gestion`) | Unidad 6 (I), § 6.1 a 6.10. | `vU1`, `U1`, `CODES`, `NOMEN` |
+| Personal y operaciones (`operaciones`) | Unidad 6 (II), § 6.11 a 6.19, con los procedimientos tildables de `RUT` y el parte de avería. | `vU2`, `U2`, `RUT`, `PROD`, `CMP`, `SYS` |
+| Ropa y lavandería (`ropa`) | Unidad 6 (III), § 6.20 a 6.30: ropa, par stock (con calculadora), fibras, Cuarto de Blancos, suministros, lavandería (con la fórmula de capacidad), lavado y manchas, secado, ropa del huésped y tintorería, lencería, limpieza profunda, control de calidad e inventario (con calculadora), FO–HK. | `vU3`, `U3`, `calc`, `STOCK_SVG` |
+| Áreas públicas (`areas`) | Unidad 7, § 7.1 a 7.3, y su síntesis. | `vU7`, `U7` |
+| Repaso (`repaso`) | Preguntas de repaso filtrables por unidad o sección (con «Todas las unidades», 25 al azar por vuelta), práctica de códigos y «Ordená los pasos» (ocupada, salida, turn down, baño, cama, recorrido de la ropa, lavado de ropa muy sucia, ropa del huésped, rutina de la brigada). | `vRep`, `QUIZ`, `PARTS`, `SECS`, `orderGame` |
 
-Las preguntas de repaso están en `QUIZ` (46 en total).
+Componentes de las unidades nuevas: `flow` (pasos con flechas), `org` (organigrama), `hbars` (barras horizontales), `stackRow` (barra apilada), `calc` (calculadora con campos numéricos), `sheet` (planilla de ejemplo), `checks` (casillas guardadas), `amp()` (marca de diapositiva de ampliación).
 
-En `RUT`, cada paso es `[paso, porqué, subpasos, alTerminar]`; del segundo en adelante son opcionales. Los subpasos se numeran solos (1.1, 1.2…). Una rutina puede tener además `note` (aviso en ámbar bajo la intro), `losNo` (recuadro «Los No»), `boxes` (recuadros al final: `[título, ítems, numerado]`) y `warn` (aviso en ámbar al final). El avance tildado se guarda por rutina y cantidad de pasos (`S.done["ocupada@10"]`), para que un cambio de pasos no herede tildes viejas.
+Las preguntas de repaso están en `QUIZ`: las de la Unidad 6 (I y II) y, desde el 27/11/2026, 73 más de las Unidades 5, 6 (III) y 7, redactadas a partir del documento de la cátedra «Preguntas de repaso HK – Unidades 5 a 7». Cada pregunta lleva `s` (la sección); la unidad se deduce de la sección.
+
+En `RUT`, cada paso es `[paso, porqué, subpasos, alTerminar]`; del segundo en adelante son opcionales. Los subpasos se numeran solos (1.1, 1.2…). Una rutina puede tener además `note`, `losNo`, `boxes` y `warn`. El avance tildado se guarda por rutina y cantidad de pasos (`S.done["ocupada@10"]`), para que un cambio de pasos no herede tildes viejas.
 
 ## De dónde sale el contenido
 
-Fuentes, en este orden de prioridad:
+Fuentes, en este orden de prioridad (para las Unidades 5, 6 (III) y 7, las presentaciones de clase «1 PPT HK unidad 5 completa», «6 PPT HK - Unidad 6.20-6.24», «7 PPT HK Unidad 6.25-6.30» y «8 PPT HK Unidad 7»):
 
 1. **La presentación de clase de la Unidad 6, parte II** (Clase 13, «El personal de limpieza y los procesos de operaciones», § 6.11 a 6.20), que la docente enseña desde el 29/10/2026. La pestaña Rutina tiene que ser fiel a ella: procedimientos, nombres, ejemplos y actualizaciones salen de ahí. A su vez sigue a Simón (pp. 51-64 y 81-83), a Olmo Garre (Caps. 2 y 7) y a FEHGRA (2012), *Manual de procedimientos para mucamas*.
 2. El **Cuadernillo 2 – Housekeeping 2026** de la cátedra, **revisión de octubre de 2026**, para todo lo que la presentación no cubre: Unidad 5 (Housekeeping–Mantenimiento), § 5.3 (nombres de los puestos), § 6.6, 6.9, 6.29, 6.30 y 7.1 a 7.3.
@@ -100,3 +103,9 @@ El calendario quincenal y la pestaña Hoy comparten el mismo criterio de días: 
 ## Proyecto de clase relacionado
 
 El diseño del proyecto de vibecoding de los alumnos (cronograma, 17 reglas, prompts por clase, rúbrica, uso de Antigravity gratuito) está en un documento aparte de Claude: «HK Planner: proyecto de vibecoding para Housekeeping». La docente quiere que, además de la materia, los alumnos vean para qué sirve el vibecoding y puedan usar la app en su casa: por eso la pestaña Hoy incluye «Mi casa».
+
+## Criterio para las Unidades 5, 6 (III) y 7 (27/11/2026)
+
+- A pedido de la docente, quedan afuera las **notas de actualización** y las diapositivas **«Hotelería hoy»**, igual que en la Unidad 6 (I y II).
+- Las diapositivas de fondo violeta o de ampliación (terminología de puestos, fórmula de capacidad de lavado, tintorería, limpieza profunda, comparación gobernanta–limpiadora–valet) se muestran con la marca «Ampliación» y no generan preguntas de repaso, como en el documento de preguntas de la cátedra.
+- Pendiente de confirmar con la docente: en 5.4, la gran maestra «abre incluso con doble vuelta»; en 6.10 (Simón), «no abre si el huésped puso el seguro». La app reproduce las dos diapositivas tal cual.
