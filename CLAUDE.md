@@ -107,5 +107,7 @@ El diseño del proyecto de vibecoding de los alumnos (cronograma, 17 reglas, pro
 ## Criterio para las Unidades 5, 6 (III) y 7 (27/11/2026)
 
 - A pedido de la docente, quedan afuera las **notas de actualización** y las diapositivas **«Hotelería hoy»**, igual que en la Unidad 6 (I y II).
-- Las diapositivas de fondo violeta o de ampliación (terminología de puestos, fórmula de capacidad de lavado, tintorería, limpieza profunda, comparación gobernanta–limpiadora–valet) se muestran con la marca «Ampliación» y no generan preguntas de repaso, como en el documento de preguntas de la cátedra.
+- Las diapositivas de fondo violeta (tintorería en 6.26, limpieza profunda en 6.28 y la comparación gobernanta–limpiadora–valet en 7.1) se muestran con la marca «Diapositiva violeta · No entra en las preguntas de repaso» y no generan preguntas, como en el documento de preguntas de la cátedra. «Ampliación» no se usa como marca propia: en las diapositivas es la etiqueta del organigrama completo de Simón (5.3), y así aparece.
+- 28/11/2026: Unidades 5 y 7 cotejadas diapositiva por diapositiva. Los subtítulos (`h4`) llevan el título de cada diapositiva, las portadas (`secHead`) repiten la lista de temas de la diapositiva de portada (5.8 y 5.9 no tienen lista) y la referencia bajo el título de cada unidad es la de su portada.
+- En 5.6 la sigla RS es «Room status» (Olmo Garre); en el código de habitaciones de 6.2, RS es «Rechazó el servicio». Las dos diapositivas se reproducen tal cual.
 - Pendiente de confirmar con la docente: en 5.4, la gran maestra «abre incluso con doble vuelta»; en 6.10 (Simón), «no abre si el huésped puso el seguro». La app reproduce las dos diapositivas tal cual.

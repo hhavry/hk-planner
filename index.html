@@ -208,6 +208,20 @@ ul.cols2 li{break-inside:avoid;padding:2px 0}
 .sv-p{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
 .sv-t{fill:var(--muted);font:600 10px var(--body)}
 .grid2 > .sheet{margin-top:0}
+.hb .tr.tall{height:18px;border-radius:4px}
+.hb .tr.tall i{background:var(--accent);border-radius:4px}
+.bandleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:.82rem;color:var(--muted)}
+.bandleg span{display:inline-flex;align-items:center;gap:6px}
+.bandleg i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+figure.post{margin:0;display:grid;gap:6px;text-align:center}
+figure.post svg{display:block;width:100%;max-width:170px;margin:0 auto}
+figure.post figcaption{display:grid;gap:2px;font-size:.9rem;color:var(--muted)}
+figure.post figcaption b{font-size:.98rem}
+figure.post.mal figcaption b{color:var(--bad)} figure.post.bien figcaption b{color:var(--ok)}
+figure.post.bien{border-color:var(--ok)}
+.pl{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:var(--line);stroke:var(--ink);stroke-width:2}
+.pb{fill:var(--sunk);stroke:var(--ink);stroke-width:1.5}
 </style>
 </head>
 <body>
@@ -869,7 +883,7 @@ function vU2(){
 
 /* ---------- Componentes de las Unidades 5, 6 (III) y 7 ---------- */
 function nf(x,d){ return isFinite(x)?x.toLocaleString("es-AR",{maximumFractionDigits:d==null?1:d}):"—"; }
-function amp(){ return h("p",{class:"amp"},h("span",{class:"tag",text:"Ampliación"})," Diapositiva de ampliación: no entra en las preguntas de repaso."); }
+function amp(){ return h("p",{class:"amp"},h("span",{class:"tag",text:"Diapositiva violeta"})," No entra en las preguntas de repaso."); }
 function flow(items){
   var f=h("div",{class:"flow"});
   items.forEach(function(x,i){ if(i) f.appendChild(h("span",{class:"ar","aria-hidden":"true",text:"→"})); f.appendChild(h("span",{class:"st",text:x})); });
@@ -879,9 +893,16 @@ function org(tops,cols){
   return h("div",{class:"org"},tops.map(function(t){return h("div",{class:"top",text:t});}),
     h("div",{class:"cols"},cols.map(function(c){return h("div",{class:"col"+(c[2]?" new":"")},h("b",{text:c[0]}),c[1]||"");})));
 }
-function hbars(rows,max,hl){
+function hbars(rows,max,hl,bands){
+  var bg=null, leg=null;
+  if(bands){ var tints=["rgba(164,78,51,.10)","rgba(164,78,51,.20)","rgba(164,78,51,.32)"], prev=0, stops=[];
+    bands.forEach(function(b,i){ var x0=100*prev/max, x1=100*b[1]/max; stops.push(tints[i%3]+" "+x0+"% "+x1+"%"); prev=b[1]; });
+    bg="linear-gradient(to right,"+stops.join(",")+")";
+    var p=0; leg=h("p",{class:"bandleg"},bands.map(function(b,i){ var t=b[0]+": "+(i===0?"hasta "+b[1]:i===bands.length-1?"más de "+p:p+" a "+b[1]); p=b[1]; var sw=h("i"); sw.style.background=tints[i%3]; return h("span",null,sw,t); }));
+    leg.appendChild(h("span",{text:"(habitaciones)"})); }
   return h("div",{class:"hbars"},rows.map(function(r){ var i=h("i"); i.style.width=(100*r[1]/max)+"%";
-    return h("div",{class:"hb"+(r[0]===hl?" hl":"")},h("span",{text:r[0]}),h("span",{class:"tr","aria-hidden":"true"},i),h("b",{text:r[2]||String(r[1])})); }));
+    var tr=h("span",{class:"tr","aria-hidden":"true"},i); if(bg){ tr.style.background=bg; tr.classList.add("tall"); }
+    return h("div",{class:"hb"+(r[0]===hl?" hl":"")},h("span",{text:r[0]}),tr,h("b",{text:r[2]||String(r[1])})); }),leg);
 }
 function stackRow(label,parts){
   var bar=h("span",{class:"stk","aria-hidden":"true"});
@@ -908,6 +929,9 @@ function checks(key,items){
     w.appendChild(h("label",{class:"ck"},cb,h("span",{text:x}))); });
   return w;
 }
+var POST_SVG={
+  mal:'<svg viewBox="0 0 120 90" role="img" aria-label="Persona con la espalda doblada levantando una caja"><path d="M40 86V52" class="pl"/><path d="M40 52Q52 30 80 38" class="pl"/><path d="M78 40l2 26" class="pl"/><circle cx="90" cy="34" r="8" class="pf"/><rect x="70" y="66" width="24" height="16" rx="2" class="pb"/></svg>',
+  bien:'<svg viewBox="0 0 120 90" role="img" aria-label="Persona con las rodillas flexionadas y la espalda recta levantando una caja pegada al cuerpo"><circle cx="50" cy="12" r="8" class="pf"/><path d="M50 20v32" class="pl"/><path d="M50 52l20 8-4 24" class="pl"/><path d="M50 52l-12 14 4 18" class="pl"/><path d="M50 30l12 18" class="pl"/><rect x="56" y="44" width="24" height="16" rx="2" class="pb"/></svg>'};
 function goRep(part){ return h("button",{class:"btn",type:"button",text:"Repasar "+PARTN[part],onclick:function(){repPart=part;repSec="";goTo("repaso");}}); }
 
 /* Secuencias para «Ordená los pasos» y el cruce de cierre de 5.6 */
@@ -931,26 +955,34 @@ function vU5(){
   f.appendChild(h("h2",{text:"El departamento de Housekeeping"}));
   f.appendChild(h("p",{class:"lead",text:"Simón, Housekeeping, págs. 11-58, y Recepción, págs. 96-109 · Olmo Garre, Caps. 1 y 2"}));
   f.appendChild(indexNav(U5));
-  f.appendChild(h("div",{class:"note",text:"Terminología: en clase (uso argentino y de Simón), la gobernanta es la supervisora de pisos y depende del Ama de Llaves. En Olmo Garre (uso español), «gobernanta» es la jefa del departamento: equivale al Ama de Llaves, y la subgobernanta es su segunda. Si la fuente es Olmo Garre, leé «gobernanta» como Ama de Llaves."}));
+  f.appendChild(h("p",{style:"margin-top:12px",text:"Donde la clase y la bibliografía difieren, manda la versión de clase. Olmo Garre se cita como fuente complementaria: no figura en la bibliografía obligatoria del programa 2026."}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Antes de empezar · Terminología: los dos significados de «gobernanta»"}));
+  f.appendChild(h("div",{class:"grid2"},
+    box("Clase y § 6.1 · Uso argentino",["Es la supervisora de pisos. Controla a las mucamas y depende del Ama de Llaves","Miguel Ángel Simón: autor argentino. Housekeeping. Ama de llaves (Ediciones Turísticas, Buenos Aires, 2004) y Recepción. Front Office. Bibliografía obligatoria"]),
+    box("Olmo Garre · Uso español",["Es la jefa del departamento: equivale al Ama de Llaves. La subgobernanta es su segunda","María José Olmo Garre: autora española. Departamento de Gobernanta de Hotel. Sistemas y procesos (Síntesis, Madrid, 2001). Fuente complementaria"])));
+  f.appendChild(h("div",{class:"note",text:"Regla de lectura: si la fuente es Olmo Garre, leé «gobernanta» como Ama de Llaves."}));
 
   secHead(f,"5.1","Housekeeping: concepto y alcance",["Qué es Housekeeping","Dos miradas de la bibliografía","La escala del hotel"],"Clase, Simón y Olmo Garre");
+  f.appendChild(h("h4",{class:"sub-h",text:"Definición de Housekeeping: «el corazón del hotel»"}));
   f.appendChild(h("p",{text:"Literalmente, «manejo de la casa». Si Recepción es la cara del hotel, Ama de Llaves es su corazón: sin habitaciones listas, no hay producto para vender. Sus tres funciones:"}));
   f.appendChild(h("div",{class:"rule"},h("span",null,h("b",{text:"Limpieza"})),h("span",null,h("b",{text:"Mantenimiento"})),h("span",null,h("b",{text:"Apariencia estética"}))));
   f.appendChild(h("p",{text:"Pensá en la última vez que entraste a una habitación de hotel: ¿qué fue lo primero que miraste? Esa es la paradoja del departamento: el trabajo de Housekeeping es invisible cuando está bien hecho. El huésped solo lo nota cuando falla."}));
+  f.appendChild(h("h4",{class:"sub-h",text:"El departamento según la bibliografía: dos enfoques"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Simón: «Invisible cuando está bien hecho»",["Es el departamento de mayor dotación de personal","Cuida el mayor activo físico: habitaciones y blancos","El huésped solo lo nota cuando falla"]),
     box("Olmo Garre: «El alma de la casa»",["Es el punto de referencia de todo el hotel","Casi nadie ignora quién es la gobernanta"])));
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Tareas físicas y rutinarias: la capacitación y, sobre todo, la motivación son claves de gestión."}));
   f.appendChild(h("h4",{class:"sub-h",text:"Estructura del departamento según el tamaño del hotel (Olmo Garre)"}));
   f.appendChild(h("p",{text:"La escala se mide en cantidad de habitaciones: define cuánto personal y cuántos blancos necesita Housekeeping. Tres hoteles de ejemplo:"}));
-  f.appendChild(h("div",{class:"box"},hbars([["Alvear Palace",192,"192 hab."],["Llao Llao",205,"205 hab."],["Hilton Buenos Aires",417,"417 hab."]],455)));
+  f.appendChild(h("div",{class:"box"},hbars([["Alvear Palace",192,"192"],["Llao Llao",205,"205"],["Hilton Buenos Aires",417,"417"]],455,null,[["Pequeño",100],["Mediano",200],["Grande",455]])));
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Fuentes de la diapositiva: Booking.com (Alvear), sitio oficial del Llao Llao, hilton.com."}));
 
   secHead(f,"5.2","Funciones y objetivos del departamento",["Doble función","Los cinco objetivos","Características diferenciales"],"Olmo Garre, Cap. 1");
+  f.appendChild(h("h4",{class:"sub-h",text:"Doble función del departamento: producción y soporte"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Produce",["«Fabrica» habitaciones y salones limpios para venderlos","Perecedero: la habitación que no se vende hoy se pierde","Margen amplio: alta rentabilidad por habitación vendida"]),
     box("Sostiene",["Hace posible el trabajo de los demás departamentos","Sin su mantelería, el restaurante no abre","Sin sus uniformes, el personal no trabaja"])));
-  f.appendChild(h("h4",{class:"sub-h",text:"Los cinco objetivos (Olmo Garre)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Objetivos del departamento (Olmo Garre)"}));
   f.appendChild(wide(520,table(["","Objetivo","Qué implica"],[
     ["1","Atención al cliente","El prioritario, compartido con todo el hotel. Responder pedidos (una almohada extra, una cuna) y resolver quejas rápido: el huésped percibe el hotel a través de su habitación"],
     ["2","Limpieza","Su razón de ser: limpiar y mantener limpio. No basta con limpiar una vez: la limpieza se sostiene todo el día en habitaciones y áreas comunes"],
@@ -960,33 +992,38 @@ function vU5(){
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Ejemplo de dotación: reforzar la luz donde los clientes suelen leer. La calidad apunta a fidelizar al huésped."}));
   f.appendChild(h("h4",{class:"sub-h",text:"Características diferenciales del departamento"}));
   f.appendChild(h("div",{class:"grid2"},
-    box("Está en todo el hotel",["Trabaja en casi la totalidad de las instalaciones: habitaciones, pasillos, hall, salones, oficinas y exteriores","Casi no hay espacio del hotel que no limpie o controle"]),
-    box("Hasta el 40 % del personal",["Uno de los equipos más numerosos","Es el departamento con más horas de trabajo y el que más incide en el costo de personal del hotel"]),
+    box("Está en todo el hotel",["Trabaja en casi la totalidad de las instalaciones","Habitaciones, pasillos, hall, salones, oficinas y exteriores: casi no hay espacio del hotel que no limpie o controle"]),
+    box("40 % del personal total",["Puede llegar a esa proporción: uno de los equipos más numerosos","Es el departamento con más horas de trabajo y el que más incide en el costo de personal del hotel"]),
     box("Muchos recursos",["Mobiliario, decoración, lencería y productos de limpieza","Administra un inventario muy grande, con costos altos de reposición: blancos, colchones, cortinas y químicos"])));
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"¿«El departamento olvidado»? Es por la falta de contacto con el cliente y la dirección, no por su importancia."}));
 
-  secHead(f,"5.3","Estructura y organigrama",["Organigrama de clase","Organigrama completo (Simón)","Funciones de los sectores","Cuarto de Blancos: el circuito","Cuarto de Blancos: reciclaje y control","Las cinco áreas","El Room Manager","Nombres de los puestos"],"Clase, Simón y Olmo Garre");
-  f.appendChild(h("h4",{class:"sub-h",text:"Organigrama básico de clase: tres sectores"}));
+  secHead(f,"5.3","Estructura y organigrama",["Organigrama de clase","Organigrama completo (Simón)","Funciones: Pisos y Áreas Públicas","Funciones: Blancos, Lavandería y Lencería","Cuarto de Blancos: el circuito","Cuarto de Blancos: reciclaje y control","Las cinco áreas","El Room Manager","Nombres de los puestos"],"Clase, Simón y Olmo Garre");
+  f.appendChild(h("h4",{class:"sub-h",text:"Organigrama básico del departamento: tres sectores"}));
+  f.appendChild(h("p",{class:"amp"},h("span",{class:"tag",text:"Versión de clase"})));
   f.appendChild(org(["Gerente de Pisos (Ama de Llaves)"],[["Pisos","Supervisor/a (gobernanta) → mucamas/os y runner"],["Áreas públicas","Supervisor/a de AAPP → personal de limpieza"],["Lavandería","Jefe/a de Lavandería → personal de lavandería"]]));
   f.appendChild(h("p",{class:"lead",text:"Pisos es el sector infaltable: no hay hotel que funcione sin él."}));
   f.appendChild(h("h4",{class:"sub-h",text:"Organigrama completo (Simón): cinco sectores"}));
+  f.appendChild(h("p",{class:"amp"},h("span",{class:"tag",text:"Ampliación (Simón)"})));
   f.appendChild(org(["Gerente de División Habitaciones","Ama de Llaves"],[["Pisos"],["Áreas Públicas"],["Cuarto de Blancos","Nuevo",true],["Lavandería"],["Lencería","Nuevo",true]]));
-  f.appendChild(h("p",{class:"lead",text:"Respecto del de clase, suma el Cuarto de Blancos y Lencería. Si no hay Lencería, la absorbe el Cuarto de Blancos."}));
+  f.appendChild(h("p",{class:"lead",text:"Nuevos (resaltados): Cuarto de Blancos y Lencería. Si no hay Lencería, la absorbe el Cuarto de Blancos."}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Funciones de los sectores"}));
   f.appendChild(wide(600,table(["Sector","Puestos","Funciones"],[
     ["Pisos","Gobernanta, subgobernantas, mucamas, valets y runner","Limpiar y revisar habitaciones, actualizar su estado, atender pedidos del huésped y el servicio de apertura"],
     ["Áreas Públicas","Capataz o supervisor, peones, limpiadoras y mucamas","Todo el hotel menos las habitaciones, por itinerarios y frecuencias. Los trabajos profundos, de noche"],
     ["Cuarto de Blancos","Encargado y asistentes","Cuenta, clasifica, envía y distribuye la ropa. Registra altas y bajas"],
     ["Lavandería","Jefe, marcadores, lavadores, planchadores","Blancos, uniformes y ropa del huésped. Factura al folio: genera ingresos"],
     ["Lencería","Encargado, asistente y costurera","Confecciona y repara uniformes. Los entrega contra vale firmado"]],true)));
-  f.appendChild(h("h4",{class:"sub-h",text:"El Cuarto de Blancos: nexo entre Pisos y Lavandería"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"El Cuarto de Blancos como nexo entre Pisos y Lavandería"}));
   f.appendChild(h("p",{text:"Ninguna prenda va y vuelve de Lavandería sin pasar por acá: es donde se cuenta y se registra."}));
   f.appendChild(flow(["Pisos","Cuarto de Blancos","Lavandería","Cuarto de Blancos","Pisos"]));
   f.appendChild(h("div",{class:"grid2"},
     box("Al ir: ropa sucia",["Cuenta cada pieza y la separa en «muy sucia» y «sucia»"]),
-    box("Al volver: ropa limpia",["24 h de reposo","A cada piso, lo mismo que mandó"]),
-    box("Registro de altas y bajas",["Altas: compras y reciclaje. Bajas: descartes","Así se recicla una sábana: sábana grande → sábana chica → de cuna → funda → trapo"])));
+    box("Al volver: ropa limpia",["24 h de reposo","A cada piso, lo mismo que mandó"])));
+  f.appendChild(h("h4",{class:"sub-h",text:"El Cuarto de Blancos como registro de altas y bajas"}));
+  f.appendChild(h("p",{text:"Registra las altas (compras y reciclaje) y las bajas (descartes). Así se recicla una sábana:"}));
+  f.appendChild(flow(["Sábana grande","Sábana chica","De cuna","Funda","Trapo"]));
   f.appendChild(h("div",{class:"note",text:"Si el puente falla, no se distingue un descarte de un robo y el stock deja de ser confiable. Por eso debe estar pegado a Lavandería."}));
-  f.appendChild(h("h4",{class:"sub-h",text:"Las cinco áreas de responsabilidad (Olmo Garre, Cap. 1)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Áreas de responsabilidad del departamento (Olmo Garre, Cap. 1)"}));
   f.appendChild(h("p",{text:"La gobernanta (en Olmo Garre, el Ama de Llaves) responde por las cinco. Las dos más visibles para el huésped son las primeras."}));
   f.appendChild(wide(520,table(["Área","Qué abarca"],[
     ["Habitaciones","La más grande: habitaciones, pasillos, ascensores de clientes y offices. Concentra la mayor parte del personal y los recursos"],
@@ -998,8 +1035,7 @@ function vU5(){
   f.appendChild(h("h4",{class:"sub-h",text:"El Room Manager o Director de Alojamiento (Olmo Garre, Cap. 2)"}));
   f.appendChild(h("p",{text:"En cadenas y hoteles grandes, por encima de la gobernanta. De él dependen Housekeeping y Front Office. Su perfil es más comercial y de gestión que operativo. Equivale al Gerente de División Habitaciones de Simón."}));
   f.appendChild(box("Qué hace",["Fija con Comercial las bases de venta y tarifas","Diseña los controles de calidad del área","Planifica la renovación de habitaciones"]));
-  f.appendChild(h("h4",{class:"sub-h",text:"Nombres de los puestos: bibliografía, convenio y cadenas"}));
-  f.appendChild(amp());
+  f.appendChild(h("h4",{class:"sub-h",text:"Equivalencia de los puestos: bibliografía, convenio y cadenas"}));
   f.appendChild(wide(600,table(["Este cuadernillo","Olmo Garre","CCT 389/04","Cadenas"],[
     ["Ama de Llaves (jefa del departamento)","Gobernanta","Gobernanta principal · nivel 7","Executive Housekeeper"],
     ["Gobernanta (supervisora de pisos)","Subgobernanta","Gobernanta · nivel 6","Housekeeping / Floor Supervisor"],
@@ -1007,7 +1043,7 @@ function vU5(){
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"FEHGRA (2012): el departamento lo conduce la «Gobernanta Principal o Ama de Llaves Ejecutiva». En un hotel chico, una sola persona puede reunir las dos funciones."}));
 
   secHead(f,"5.4","El Ama de Llaves",["Tareas del Ama de Llaves","Cómo se reparte el tiempo","La pirámide invertida","El perfil del puesto","Las llaves maestras"],"Olmo Garre, Cap. 2, y Simón");
-  f.appendChild(h("h4",{class:"sub-h",text:"Cuatro áreas de gestión (Olmo Garre)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Tareas del Ama de Llaves: cuatro áreas de gestión (Olmo Garre)"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Cliente",["Es la cara del departamento ante el huésped cuando algo excede a la mucama: decide, compensa y hace el seguimiento","Pedidos especiales, quejas de limpieza, VIP y cambios de habitación"]),
     box("Personal",["Arma el equipo, lo capacita en los estándares y cuida su salud laboral, por ejemplo con posturas seguras y elementos de protección","Seleccionar, formar, motivar y evaluar; uniformes y prevención de riesgos"]),
@@ -1024,28 +1060,31 @@ function vU5(){
     box("Operativo",["Limpiar y armar habitaciones, revisar con check list, reponer el carro, atender pedidos del huésped"]),
     box("Recursos humanos",["Seleccionar y capacitar personal, armar turnos y francos, evaluar desempeño, resolver conflictos"]),
     box("Administrativo",["Presupuesto, compras e inventarios, reportes de pisos, conciliación de estados con Recepción"])));
-  f.appendChild(h("h4",{class:"sub-h",text:"La pirámide invertida (Olmo Garre)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"La pirámide invertida: tareas por nivel jerárquico (Olmo Garre)"}));
   f.appendChild(h("p",{text:"La gobernanta no está arriba mandando: está en la base, sosteniendo el trabajo de su equipo."}));
   f.appendChild(h("div",{class:"pyr",role:"img","aria-label":"Pirámide invertida: arriba mucamas, limpiadoras, lavandería y valets; en el medio subgobernantas; abajo la gobernanta, que sostiene al equipo"},
     h("div",{text:"Mucamas · limpiadoras · lavandería · valets"}),h("div",{text:"Subgobernantas"}),h("div",{class:"base",text:"Gobernanta ▲ sostiene al equipo"})));
   f.appendChild(h("p",{class:"lead",text:"De «una madre que cuida de todos» a cargo ejecutivo en la gestión del hotel."}));
-  f.appendChild(h("h4",{class:"sub-h",text:"Perfil profesional del puesto: el profesiograma (Olmo Garre)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Perfil profesional del puesto (Olmo Garre)"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Sabe",["Técnicas de limpieza, química, idiomas, decoración, normativa y primeros auxilios","Conocimientos técnicos: qué producto usar en cada superficie, cómo tratar a un huésped extranjero o qué hacer ante un accidente"]),
     box("Sabe hacer",["Resolver conflictos, organizar y suplir faltas de recursos con ingenio","Habilidades de gestión: armar turnos, mediar en el equipo y resolver imprevistos cuando falta personal o material"]),
     box("Es",["Pulcra, honesta, leal, paciente e íntegra","Actitudes: maneja llaves maestras e información privada de los huéspedes, por lo que la confianza es central"])));
-  f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"También pide contabilidad, normativa laboral y prevención de riesgos. Carrera: desde subgobernanta o la formación en Hotelería (mínimo 3 años de adaptación) → director de alojamiento o gobernanta general."}));
+  f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Este conjunto se llama profesiograma. También pide contabilidad, normativa laboral y prevención de riesgos. Carrera: desde subgobernanta o la formación en Hotelería (mínimo 3 años de adaptación) → director de alojamiento. Promoción: director de alojamiento o gobernanta general."}));
   f.appendChild(h("h4",{class:"sub-h",text:"Custodia y control de las llaves maestras (Simón)"}));
   f.appendChild(h("p",{text:"Cuanto más arriba en la jerarquía, más puertas abre la llave y más controlado es su uso."}));
-  f.appendChild(wide(600,table(["Llave","Abre","La tiene","Cómo se usa"],[
+  f.appendChild(wide(480,table(["Llave","Abre","La tiene","Cómo se usa"],[
     ["De habitación","1 puerta","Huésped","Tarjeta codificada por Recepción"],
-    ["Maestra de piso","Todo un piso","Mucama","La retira al inicio del turno en la oficina del Ama de Llaves, con su reporte, y la devuelve al final a la gobernanta, firmando el registro de llaves"],
-    ["Maestra de sector","Varios pisos","Gobernanta","Supervisa los pisos de su sector. También Mantenimiento o el valet, para tareas puntuales, siempre con registro"],
-    ["Gran maestra","Todo el hotel","Ama de Llaves","Copias en Recepción (gerente de turno o nocturno), Seguridad y Gerencia General. Abre incluso con doble vuelta: su uso queda registrado"]],true)));
+    ["Maestra de piso","Todo un piso","Mucama","La retira al inicio y la devuelve al final del turno"],
+    ["Maestra de sector","Varios pisos","Gobernanta","Supervisa los pisos de su sector"],
+    ["Gran maestra","Todo el hotel","Ama de Llaves","Copia en Recepción para emergencias"]],true)));
+  f.appendChild(h("h4",{class:"sub-h",text:"Llaves maestras: quién las usa y cómo (Simón)"}));
+  f.appendChild(table(["Llave","Quién y cómo"],[["Mucama · maestra de piso","La retira al inicio del turno en la oficina del Ama de Llaves, con su reporte, y la devuelve al final a la gobernanta, firmando el registro de llaves"],["Maestra de sector","La gobernanta; también Mantenimiento o el valet para tareas puntuales, siempre con registro"],["Gran maestra","Ama de Llaves, con copias en Recepción (gerente de turno o nocturno), Seguridad y Gerencia General. Abre incluso con doble vuelta: su uso queda registrado"]],true));
   f.appendChild(h("div",{style:"margin-top:10px"},box("Reglas generales",["Ninguna maestra sale del hotel ni se presta","Su pérdida se informa de inmediato: obliga a recodificar las cerraduras","El Ama de Llaves es la responsable directa de las maestras y lleva al día el inventario general del departamento"])));
   f.appendChild(h("div",{class:"row",style:"margin-top:10px"},linkBtn("Ver la jerarquía de llaves de 6.10","gestion",sid("6.10"))));
 
   secHead(f,"5.5","Housekeeping en la estructura del hotel",["Departamentos operativos y de servicios","Tipos de habitación"],"Clase");
+  f.appendChild(h("h4",{class:"sub-h",text:"Ubicación de Housekeeping en la departamentación del hotel"}));
   f.appendChild(h("p",{text:"La departamentación agrupa actividades para especializar y coordinar. Hay dos tipos de departamentos:"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Operativos: atienden directamente al huésped",["Housekeeping","Front Office","Alimentos y Bebidas"]),
@@ -1054,13 +1093,14 @@ function vU5(){
   f.appendChild(table(["Tipo","Qué tiene"],[["Single","1 cama de hasta 1 m"],["Doble twin","2 camas individuales"],["Matrimonial","Cama de 1,40 m · queen, 1,60 m · king, 2 m"],["Triple","3 individuales, o matrimonial + 1"],["Junior suite","Dormitorio + sala"],["Suite presidencial","Sala y varios dormitorios"]],true));
 
   secHead(f,"5.6","Relación con Recepción y Reservas",["Recepción y Pisos: sin discrepancias","Lo que informa Reservas","Lo que informa Recepción","El listado de primera hora","Durante la jornada","Cambio de habitación","Lo que Housekeeping informa","El cruce de cierre de turno","Terminología"],"Simón y Olmo Garre");
+  f.appendChild(h("h4",{class:"sub-h",text:"Sincronización del estado de habitaciones entre Recepción y Pisos"}));
   f.appendChild(h("p",{text:"Si el estado de una habitación no coincide en los dos departamentos, hay una discrepancia. Por ejemplo: Recepción dice que la 512 está ocupada; Pisos la ve vacía."}));
   f.appendChild(box("Riesgos de la discrepancia",["Asignar una habitación sucia","«Perder» una habitación vendible","No detectar un sleep out"]));
-  f.appendChild(h("h4",{class:"sub-h",text:"Lo que Reservas transmite a Housekeeping (Simón)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Información que Reservas transmite a Housekeeping (Simón)"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Qué informa",["Atenciones VIP: con un día de anticipación, en el Pedido de Atención","Pronóstico de ocupación: a 3, 7 o 10 días; define personal, blancos y productos","Llegadas y salidas de grupos: una salida de grupo libera muchas habitaciones de golpe"]),
     sheet("Pedido de atención · N.º 0142","Ejemplo de clase",table(["Campo","Dato"],[["Huésped","Sra. L. Méndez"],["Ingreso","14/11 · 15:00"],["Habitación","804"],["Atención","Flores + frutas"],["Solicita","Gerencia Comercial"],["Se factura a","Cortesía del hotel"]],true))));
-  f.appendChild(h("h4",{class:"sub-h",text:"Lo que Recepción transmite a Housekeeping (Simón)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Información que Recepción transmite a Housekeeping (Simón)"}));
   f.appendChild(wide(520,table(["Novedad","Qué implica"],[
     ["Ingresos y salidas","Con habitación preasignada. Prioridad: VIP, pedidos especiales y llegadas temprano"],
     ["Cambios de habitación","Se avisan de inmediato. Conviene hacerlos a la mañana, con más personal"],
@@ -1069,24 +1109,25 @@ function vU5(){
     ["Late check out y day use","Day use: sin pernocte, en general de 10 a 18 h. Obligan a replanificar"],
     ["Camas extra y cunas","Housekeeping confirma que las colocó, para saber si corresponde cobrarlas"],
     ["Bloqueos y novedades","Bloqueos, desbloqueos, discrepancias y objetos perdidos"]],true)));
-  f.appendChild(h("h4",{class:"sub-h",text:"El listado de primera hora (Olmo Garre, Cap. 1)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Información de primera hora para la planificación diaria (Olmo Garre, Cap. 1)"}));
   f.appendChild(h("div",{class:"grid2"},
     sheet("Listado de Recepción · 07:00","Ejemplo de clase",h("ul",{class:"cols2"},["Pernoctados","Stayover","Fechas in / out","VIP","Llegadas temprano","Salidas previstas","Personas por hab.","Agencia o empresa","Grupos (rooming list)","Habitaciones free"].map(function(x){return h("li",{text:"☑ "+x});}))),
     box("Dos trampas del listado",["No show: figura en el listado, pero la habitación está libre y no se limpia","Llegó a las 3 AM: el listado cerró a la 1 y no figura. Hay que agregarla como ocupada"])));
-  f.appendChild(h("div",{style:"margin-top:10px"},table(["Dato","Qué significa"],[
+  f.appendChild(h("h4",{class:"sub-h",text:"El listado de primera hora: qué significa cada dato"}));
+  f.appendChild(h("div",null,table(["Dato","Qué significa"],[
     ["Pernoctados","Habitaciones donde el huésped durmió la noche anterior, según el cierre nocturno de Recepción: son las que hay que limpiar hoy. Pernoctada con la cama sin usar = sleep out (SLO): se informa"],
     ["Stayover (continuación)","El huésped sigue alojado. Lleva un repaso, más liviano que una salida y sin urgencia de horario. Contarlas permite calcular y repartir la carga entre mucamas"],
     ["Agencia o empresa","Quién trae o paga al huésped. Puede tener amenities acordados (agua, fruta, regalo) y ayuda a reconocer clientes frecuentes, corporativos y grupos"],
     ["Habitaciones free (COMP)","Invitaciones, canjes, periodistas, agentes en viaje de familiarización o personal de la cadena. Se limpian igual, con revisión impecable: suelen evaluar o difundir el hotel. Van aparte en las estadísticas"]],true)));
-  f.appendChild(h("h4",{class:"sub-h",text:"Novedades durante la jornada (Olmo Garre, Cap. 1)"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Novedades que Recepción comunica a Housekeeping durante la jornada (Olmo Garre, Cap. 1)"}));
   f.appendChild(wide(560,table(["Hora","Novedad","Qué hace Housekeeping"],[
     ["10:00","Day use","Se vende por horas, sin pernocte: tránsito, reuniones, tripulaciones. Es una salida que no estaba en el listado: limpiar al salir para revender esa noche"],
     ["12:00","Salidas no hechas","La gobernanta revisa cada una e informa el estado real. ¿Late check out no avisado, extensión o skipper? Hasta aclararlo, no se limpia ni se vende"],
     ["14:00","Cambios y show rooms","Preparar el destino y repasar lo mostrado. El destino va primero; el origen se limpia como salida. Show room: habitación que se muestra a un cliente; vuelve a quedar impecable"],
     ["16:00","Late check out","Algunos hoteles lo dan sin cargo hasta esta hora; otros cobran suplemento. Esa salida se limpia al final del turno: saberlo temprano evita entrar a una habitación ocupada"]],true)));
-  f.appendChild(h("h4",{class:"sub-h",text:"Repercusiones de un cambio de habitación: de la 512 a la 708"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Repercusiones operativas de un cambio de habitación"}));
   f.appendChild(box("Qué cambia para Housekeeping",["La 512 deja de ser stayover y se limpia como una salida","La 708 pasa primera: el huésped ya está esperando","Si la 512 ya estaba limpia, se repasa: trabajo doble","Lo olvidado va a la nueva habitación, no a Lost & Found: el huésped sigue alojado","Se corrige la boleta de lavandería: si no, la ropa vuelve a la 512","Se avisa a Recepción, Telefonía, Conserjería, Minibar y Room Service"],true));
-  f.appendChild(h("h4",{class:"sub-h",text:"Lo que Housekeeping transmite a Recepción"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Información que Housekeeping transmite a Recepción"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Habitaciones disponibles",["Limpias, revisadas y sin averías. Se «dan» a medida que se controlan","Recepción solo puede asignar una habitación cuando Pisos la libera: cuanto antes se informa, antes se vende"]),
     box("Bloqueos",["Con su causa y el plazo estimado. También los desbloqueos","Recepción necesita saber cuándo vuelve a estar disponible para no venderla ni dejarla bloqueada de más"]),
@@ -1101,61 +1142,74 @@ function vU5(){
     ["OCC","Occupied","Ocupada, con cliente instalado"],["SO","Stayover","No sale en el día"],["VD · SNA","On change","El cliente se fue; está sucia"],["VR","Vacant and ready","Desocupada y limpia"],
     ["OOO","Out of order","Bloqueada"],["RS","Room status","Estado de las habitaciones"],["DND · NM","Do not disturb","No molestar"],["SLO","Sleep out","No durmió en la habitación"],
     ["EA","Early arrival","Llegada temprana"],["COMP","Complimentary","Sin cargo"],["LO","Lock-out","Se bloquea la cerradura: debe pasar por Recepción"],["SKP","Skipper","Se va sin pagar"]],true)));
-  f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Algunas siglas varían según el hotel y el PMS. Ojo: aquí RS es Room status; en el código de habitaciones de 6.2, RS es el rechazo de servicio."}));
+  f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Algunas siglas varían según el hotel y el PMS."}));
   f.appendChild(h("div",{class:"row",style:"margin-top:8px"},linkBtn("Ver el código de habitaciones (6.2)","gestion",sid("6.2"))));
 
   secHead(f,"5.7","Relación con otros departamentos",["Housekeeping y Mantenimiento","Housekeeping y Comercial","Otros departamentos"],"Olmo Garre, Cap. 1");
-  f.appendChild(h("h4",{class:"sub-h",text:"Con Mantenimiento: el parte de avería"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Relación con Mantenimiento: el parte de avería"}));
   f.appendChild(h("div",{class:"grid2"},
     sheet("Parte de avería · N.º 318","Ejemplo de clase",table(["Campo","Dato"],[["Descripción","Canilla del lavatorio gotea"],["Importancia","Media"],["Ubicación","Hab. 604 · baño"],["Fecha / emite","12/11 · Mucama piso 6"]],true)),
     box("Bloqueo por reparación",["Avisar a Recepción: deja de venderse","Preparar la zona: cortinas, cubrir muebles","Limpiar y desbloquear con aviso"],true)));
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"El ciclo detección → reparación debe ser lo más rápido posible: una avería a la vista da imagen de abandono."}));
   f.appendChild(h("div",{class:"row"},linkBtn("Practicar un parte de avería (6.13)","operaciones",sid("6.13"))));
-  f.appendChild(h("h4",{class:"sub-h",text:"Con Comercial: VIP, salones, show rooms, convenciones y ferias"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Relación con Comercial: clientes VIP, salones y show rooms"}));
   f.appendChild(h("div",{class:"grid2"},
     box("VIP",["Listado diario. Atenciones: frutas, flores, champagne, batas bordadas","Pisos prepara la habitación antes de la llegada con las atenciones que pidió Comercial y la gobernanta la revisa personalmente"]),
     box("Salones",["La orden de servicio dice día, hora, personas y montaje","Es el documento interno que traduce lo vendido al cliente en tareas concretas: armado, limpieza y horarios"]),
-    box("Show rooms",["Impecables: el visitante las juzga en minutos","Son habitaciones que Comercial muestra a agencias o empresas; de su estado depende cerrar una venta"]),
+    box("Show rooms",["Impecables: el visitante las juzga en minutos","Son habitaciones que Comercial muestra a agencias o empresas; de su estado depende cerrar una venta"])));
+  f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Ejemplo real: el Alvear Palace (Buenos Aires) tiene un equipo de mayordomos para los pisos 10 y 11 y las suites superiores, disponible las 24 horas. La Guía Michelin destaca el servicio de mayordomía del Alvear las 24 horas."}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Relación con Comercial: convenciones y ferias"}));
+  f.appendChild(h("div",{class:"grid2"},
     box("Convenciones",["Pisos reparte en las habitaciones la documentación y los regalos","En eventos grandes hay que coordinar la entrega en cientos de habitaciones sin molestar al huésped"]),
     box("Ferias y congresos",["El calendario de la ciudad ayuda a planificar vacaciones y personal","Las fechas de alta ocupación se conocen con meses de antelación: en esos períodos no se dan vacaciones y se refuerza el equipo"]),
     box("Reservas",["Grupos inesperados y anulaciones de último momento","Un grupo que llega o cancela a último momento cambia la cantidad de habitaciones por limpiar y obliga a reorganizar el día"])));
-  f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Ejemplos reales: el Alvear Palace (Buenos Aires) tiene un equipo de mayordomos para los pisos 10 y 11 y las suites superiores, disponible las 24 horas. El Hilton Buenos Aires tiene 417 habitaciones y un centro de convenciones para hasta 4.500 personas."}));
-  f.appendChild(h("h4",{class:"sub-h",text:"Con Economato, Cocina, Restaurante, Administración, Seguridad y Dirección"}));
+  f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Ejemplo real: el Hilton Buenos Aires tiene 417 habitaciones y un centro de convenciones para hasta 4.500 personas."}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Relación con Economato, Cocina y Restaurante"}));
   f.appendChild(wide(520,table(["Departamento","Qué se coordina"],[
-    ["Economato","Es el almacén central: Housekeeping le pide insumos. Pedidos, inventario mensual y consumos que deben cuadrar: lo que se pidió debe coincidir con lo consumido"],
-    ["Cocina","Plan de limpieza a fondo (Housekeeping colabora), uniformes diarios y control de paños, que deben volver completos. También comidas del personal. En ciertas operaciones los paños se reemplazan por rollo de celulosa"],
-    ["Restaurante","Uniformes, flores y mantelería: aunque el lavado se terceriza, Housekeeping controla que la mantelería salga y vuelva en cantidad y estado"],
-    ["Administración","Facturas de proveedores: Housekeeping envía remitos y facturas para su pago. A Recursos Humanos, las novedades del personal (horas extra, contratos, vacaciones) para liquidar sueldos"],
-    ["Seguridad","Nadie retira nada del hotel sin autorización escrita: ni personal ni proveedores sacan objetos sin una boleta firmada, que Seguridad controla en la salida"],
+    ["Economato","Pedidos, inventario mensual y consumos que deben cuadrar. El Economato es el almacén central: Housekeeping le pide insumos y lo que se pidió debe coincidir con lo consumido"],
+    ["Cocina","Plan de limpieza a fondo, uniformes diarios y control de paños. Housekeeping colabora en la limpieza profunda de la cocina y lava uniformes y paños, que deben volver completos. También: comidas del personal. En ciertas operaciones los paños se reemplazan por rollo de celulosa"],
+    ["Restaurante","Uniformes, flores y mantelería, aun si el lavado es externo. Aunque el lavado se terceriza, Housekeeping controla que la mantelería salga y vuelva en cantidad y estado"]],true)));
+  f.appendChild(h("h4",{class:"sub-h",text:"Relación con Administración, Seguridad y Dirección"}));
+  f.appendChild(wide(520,table(["Departamento","Qué se coordina"],[
+    ["Administración","Facturas de proveedores. A RR.HH.: horas extra, contratos, vacaciones. Housekeeping envía remitos y facturas para su pago, y a Recursos Humanos las novedades del personal para liquidar sueldos"],
+    ["Seguridad","Nadie retira nada del hotel sin autorización escrita. Ni personal ni proveedores sacan objetos del hotel sin una boleta firmada; Seguridad la controla en la salida y así se previenen robos"],
     ["Dirección","Contrataciones, inversiones, reclamos y presupuesto. Las decisiones de mayor costo (sumar personal, renovar colchones, cambiar de proveedor) las aprueba la Dirección según el presupuesto"]],true)));
 
-  secHead(f,"5.8","Ergonomía",["Manipulación manual de cargas","Organización del trabajo y prevención"],"Clase");
+  secHead(f,"5.8","Ergonomía",null,"Clase");
+  f.appendChild(h("h4",{class:"sub-h",text:"Ergonomía (1/2): manipulación manual de cargas"}));
   f.appendChild(h("div",{class:"grid2"},
-    box("La fuerza la hacen las piernas; la columna, recta",["Al levantar un colchón, el balde o la bolsa de ropa sucia, flexionar las rodillas y subir con las piernas","Con la espalda doblada, la columna hace palanca y se sobrecargan las lumbares"]),
+    h("figure",{class:"box post mal"},h("div",{html:POST_SVG.mal}),h("figcaption",null,h("b",{text:"✗ Espalda doblada"}),h("span",{text:"La columna hace palanca y se sobrecargan las lumbares."}))),
+    h("figure",{class:"box post bien"},h("div",{html:POST_SVG.bien}),h("figcaption",null,h("b",{text:"✓ Rodillas flexionadas"}),h("span",{text:"Espalda recta y carga pegada al cuerpo: trabajan las piernas."})))));
+  f.appendChild(h("div",{class:"grid2",style:"margin-top:10px"},
+    box("La fuerza la hacen las piernas; la columna, recta",["Al levantar un colchón, el balde o la bolsa de ropa sucia, flexionar las rodillas y subir con las piernas","Doblar la espalda carga las lumbares"]),
     box("Girar todo el cuerpo, no la cintura",["Mover los pies hacia donde se deja la carga","La torsión con peso, por ejemplo del carro a la cama, es la causa más común de lesión"]),
     box("Cargar cerca del cuerpo y alternar manos",["Cuanto más lejos del cuerpo, más pesa para la columna","Repartir el peso entre los dos brazos y no llevar más de lo necesario por viaje"])));
-  f.appendChild(h("h4",{class:"sub-h",text:"Organización del trabajo y prevención"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Ergonomía (2/2): organización del trabajo y prevención"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Usar ayudas",["Carro, mangos extensibles y herramientas adecuadas","El carro evita cargar a mano los blancos y los productos. Los mangos largos permiten limpiar bañeras, pisos y lugares altos sin agacharse ni subirse a una silla","Acercar la herramienta a la tarea, no el cuerpo"]),
     box("Pausas y rotación",["Lesiona más el esfuerzo repetido que uno grande y aislado","Hacer camas, pasar la aspiradora o fregar repiten el mismo gesto decenas de veces por turno. Alternar tareas entre habitaciones y hacer pausas breves reparte la carga entre distintos músculos"]),
-    box("Formación",["La gobernanta incluye las posturas correctas en el manual de prevención y en la inducción del personal nuevo","Quien tiene problemas de columna o está embarazada se reasigna a tareas más livianas, como Áreas Públicas"])));
+    box("Formación",["En el manual de prevención. Quien lo necesite, pasa a Áreas Públicas","La gobernanta incluye las posturas correctas en el manual de prevención y en la inducción del personal nuevo","Quien tiene problemas de columna o está embarazada se reasigna a tareas más livianas, como Áreas Públicas"])));
 
-  secHead(f,"5.9","Imagen profesional",["Imagen del personal de pisos","Conducta ante el huésped y presentación del carro"],"Clase");
-  f.appendChild(h("p",{text:"El huésped cruza al personal en pasillos y en su habitación: su presentación es parte de la calidad del hotel."}));
+  secHead(f,"5.9","Imagen profesional",null,"Clase");
+  f.appendChild(h("h4",{class:"sub-h",text:"Imagen profesional del personal de pisos"}));
+  f.appendChild(h("p",{text:"El huésped lo cruza en pasillos y en su habitación: su presentación es parte de la calidad del hotel."}));
   f.appendChild(h("div",{class:"grid2"},
-    box("Uniforme impecable",["Completo y en buen estado. Reponerlo es tarea de la gobernanta","Identifica al personal ante el huésped y transmite el nivel del hotel; uno manchado o incompleto se nota"]),
+    box("Uniforme impecable",["Completo y en buen estado. Reponerlo es tarea de la gobernanta","El uniforme identifica al personal ante el huésped y transmite el nivel del hotel; uno manchado o incompleto se nota"]),
     box("Higiene personal",["Pelo recogido, uñas cortas, sin perfumes intensos","Es una cuestión de imagen y también de higiene: quien prepara la cama y el baño no debe dejar rastros propios"]),
-    box("Calzado de seguridad",["Cerrado, cómodo y antideslizante. Identificación visible","Protege de golpes y resbalones en baños mojados; la identificación permite al huésped saber quién entra"]),
+    box("Calzado de seguridad",["Cerrado, cómodo y antideslizante. Identificación visible","Protege de golpes y resbalones en baños mojados; la identificación permite al huésped saber quién entra"])));
+  f.appendChild(h("h4",{class:"sub-h",text:"Imagen profesional: conducta ante el huésped y presentación del carro"}));
+  f.appendChild(h("div",{class:"grid2"},
     box("Frente al huésped",["Saludar siempre y ceder el paso","No levantar la voz en los pasillos","Nunca comentar datos de huéspedes","Derivar lo que no es propio"]),
     box("El carro «se presenta»",["Ordenado y limpio: forma parte de la imagen del sector"])));
   f.appendChild(h("div",{class:"row",style:"margin-top:10px"},linkBtn("Ver la presentación personal de la mucama (6.11)","operaciones",sid("6.11"))));
 
   secHead(f,"5.10","La experiencia del huésped",["Experiencia del huésped","La nota de limpieza"],"Clase");
+  f.appendChild(h("h4",{class:"sub-h",text:"Housekeeping en la experiencia del huésped"}));
   f.appendChild(h("p",{text:"Una falla de limpieza es de las más difíciles de perdonar. Tres ideas ordenan el trabajo:"}));
   f.appendChild(h("div",{class:"grid2"},
-    box("A tiempo",["La habitación lista cuando el huésped la necesita","Si llega y la habitación no está, la primera impresión del hotel ya es negativa"]),
+    box("A tiempo",["La habitación lista cuando el huésped la necesita","Si el huésped llega y la habitación no está, la primera impresión del hotel ya es negativa"]),
     box("Al detalle",["No se nota cuando está bien; se nota enseguida cuando falta","Un pelo en el baño o polvo en una repisa alcanza para arruinar una estadía, aunque todo lo demás esté bien"]),
-    box("Con confort",["Temperatura, aroma, silencio y el turn down service","No alcanza con que esté limpia: el huésped espera sentirse cómodo, y el turn down suma ese detalle a la noche"])));
+    box("Con confort",["Temperatura, aroma, silencio y el turn down service","No alcanza con que esté limpia: el huésped espera sentirse cómodo, y el turn down service suma ese detalle a la noche"])));
   f.appendChild(h("h4",{class:"sub-h",text:"La limpieza como criterio de evaluación en las reseñas"}));
   f.appendChild(h("p",{text:"En Booking.com el huésped califica por separado seis aspectos. Así se ve (valores de ejemplo):"}));
   f.appendChild(h("div",{class:"box"},hbars([["Limpieza",9.2,"9,2"],["Personal",9.0,"9,0"],["Confort",8.8,"8,8"],["Instalaciones",8.5,"8,5"],["Ubicación",9.4,"9,4"],["Calidad-precio",8.2,"8,2"]],10,"Limpieza")));
@@ -1176,7 +1230,7 @@ function vU3(){
   var f=h("div");
   f.appendChild(h("p",{class:"eyebrow",text:"Unidad 6 · Parte III · Clase 14"}));
   f.appendChild(h("h2",{text:"La ropa, el circuito de blancos y la lavandería"}));
-  f.appendChild(h("p",{class:"lead",text:"Simón, Housekeeping, págs. 65-124 · Olmo Garre, Caps. 7 y 8"}));
+  f.appendChild(h("p",{class:"lead",text:"Simón, Housekeeping, págs. 65-111 · Olmo Garre, Cap. 8"}));
   f.appendChild(indexNav(U3));
 
   secHead(f,"6.20","La ropa del hotel",["La ropa del hotel","Tipos de ropa"],"Olmo Garre, Cap. 8");
@@ -1277,7 +1331,6 @@ function vU3(){
   f.appendChild(org(["Ama de Llaves","Jefe de Lavandería"],[["Marcadores","Identifican cada prenda"],["Lavadores","Pesan, cargan y dosifican"],["Secadores y dobladores","Secan y doblan"],["Planchadores","Calandra y planchas"],["Valets","Mueven y distribuyen la ropa"]]));
   f.appendChild(h("p",{class:"lead",text:"El Jefe de Lavandería reporta a diario al Ama de Llaves y arma las «recetas» de lavado según kilaje y calidad. En hoteles chicos, 2 o 3 personas hacen todo, supervisadas por la gobernanta."}));
   f.appendChild(h("h4",{class:"sub-h",text:"Cálculo de la capacidad de lavado (Simón)"}));
-  f.appendChild(amp());
   f.appendChild(h("div",{class:"rule"},h("span",null,h("b",{text:"Q = (B × F × K × O) ÷ H"})," : cuántos kilos de ropa por hora tiene que poder lavar la lavandería. Con ese dato se eligen las máquinas.")));
   f.appendChild(calc("Probá la fórmula",[["q-b","B · Camas del hotel",200,"1"],["q-f","F · Cambios de ropa por semana (cada 2 días = 3,5)",3.5,"0.5"],["q-k","K · Kilos de ropa por cama en cada cambio",3,"0.5"],["q-o","O · Ocupación prevista (decimal)",0.8,"0.05"],["q-h","H · Horas que trabaja la lavandería por semana",40,"1"]],function(v){
     var wk=v[0]*v[1]*v[2]*v[3]; return [["kg por semana",nf(wk,0)],["kg por hora (Q)",nf(wk/v[4],1)]]; },"Ejemplo de clase: (200 × 3,5 × 3 × 0,8) ÷ 40 = 1.680 kg por semana ÷ 40 h = 42 kg/h."));
@@ -1389,25 +1442,26 @@ function vU7(){
   var f=h("div");
   f.appendChild(h("p",{class:"eyebrow",text:"Unidad 7 · Clases 15 y 16"}));
   f.appendChild(h("h2",{text:"Housekeeping: Áreas Públicas"}));
-  f.appendChild(h("p",{class:"lead",text:"Olmo Garre, Caps. 2, 3 y 7 · Simón, Housekeeping, págs. 84 y ss."}));
+  f.appendChild(h("p",{class:"lead",text:"Olmo Garre, Cap. 7 · Simón, Housekeeping"}));
   f.appendChild(indexNav(U7));
 
   secHead(f,"7.1","Áreas públicas: organización",["Front y back of the house","Quién lo dirige","Turnos y tipos de tarea","La limpiadora","Tres puestos de soporte","El recorrido de la brigada","Matriz de frecuencias","Empresas externas"],"Olmo Garre y Simón");
+  f.appendChild(h("h4",{class:"sub-h",text:"Alcance del sector: front y back of the house"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Front of the house: lo que ve el huésped",["Lobby, ascensores, restaurante y bar, baños públicos, salones, gimnasio y piscina","También: entrada, Front Office, confiterías, pasillos y sauna"]),
     box("Back of the house: solo personal y proveedores",["Vestuarios, cocina, depósitos, carga y descarga, oficinas, comedor de personal","También: corredores, ascensores de servicio, Housekeeping y baños de personal"])));
   f.appendChild(h("div",{class:"rule"},h("span",null,"Función del sector: ",h("b",{text:"limpiar todo menos las habitaciones"}))));
   f.appendChild(h("h4",{class:"sub-h",text:"Supervisión del sector y frecuencias de limpieza"}));
   f.appendChild(h("div",{class:"grid2"},
-    box("Hotel grande",["Supervisor/a de áreas públicas: planifica, asigna, chequea y repone insumos","En la bibliografía se llama capataz. Sus tareas: planificar, programar y asignar, chequear, controlar y proveer insumos"]),
+    box("Hotel grande",["Supervisor/a de áreas públicas: planifica, asigna, chequea y repone insumos","En la bibliografía, el supervisor de áreas públicas se llama capataz. Sus tareas: planificar, programar y asignar, chequear, controlar y proveer insumos"]),
     box("Hotel chico o mediano",["Lo supervisa la gobernanta"]),
     box("Reporte de áreas: cada cuánto",["Baños públicos: cada 1 h","Entrada: cada 2 h","Vidrios: 2 veces, mañana y tarde"])));
   f.appendChild(h("h4",{class:"sub-h",text:"Distribución de tareas por turno (Simón)"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Turno noche",["Trabajos profundos, cuando no circulan huéspedes"]),
-    box("Mañana y tarde",["Repasos y lo imprevisto","También cubren actuaciones puntuales"]),
+    box("Mañana y tarde",["Repasos y lo imprevisto","Mañana y tarde también cubren actuaciones puntuales"]),
     box("Tareas rutinarias",["Pisos, aspirado, bronces, espejos, vidrios bajos"]),
-    box("Tareas especiales",["Piscina, techos, alfombras, vidrios altos; también jardines y pulido","Son periódicas o requieren maquinaria o idoneidad: suelen tercerizarse"])));
+    box("Tareas especiales",["Piscina, techos, alfombras, vidrios altos. Suelen tercerizarse","Son periódicas o requieren maquinaria o idoneidad (también jardines y pulido)"])));
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Antes de tercerizar, se compara el costo propio con presupuestos externos."}));
   f.appendChild(h("h4",{class:"sub-h",text:"Diferencias entre mucama y limpiadora (Olmo Garre, Cap. 2)"}));
   f.appendChild(h("div",{class:"grid2"},
@@ -1431,12 +1485,13 @@ function vU7(){
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Cada área tiene su matriz. Es la misma lógica que la planilla mensual de Simón (7.3)."}));
   f.appendChild(h("h4",{class:"sub-h",text:"Tercerización de la limpieza y control de empresas externas (Olmo Garre, Cap. 3)"}));
   f.appendChild(h("div",{class:"grid2"},
-    box("Se contrata si el trabajo es…",["Muy especializado: la fachada","Concentrado: limpieza a fondo","Puntual: después de una obra","También lo periódico con maquinaria específica (por ejemplo, desinfección)"]),
-    box("Lo que controla la gobernanta",["Gestión: contrato con horas, personas, materiales y pago; incluye uniformes, reglamento y planes de seguridad","Acreditación: alta laboral y seguro del personal externo","Operaciones: se revisa igual que al equipo propio"])));
+    box("Se contrata si el trabajo es…",["Muy especializado: la fachada","Concentrado: limpieza a fondo","Puntual: después de una obra","También se contrata lo periódico con maquinaria específica (p. ej., desinfección)"]),
+    box("Lo que controla la gobernanta",["Gestión: contrato con horas, personas, materiales y pago. El contrato incluye además uniformes, reglamento y planes de seguridad","Acreditación: alta laboral y seguro del personal externo","Operaciones: se revisa igual que al equipo propio"])));
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Una persona fija para vidrios no alcanza: cuando llueve, se ensucian todos."}));
 
   secHead(f,"7.2","Limpieza de las zonas públicas",["Zonas nobles","Los pisos","Alfombras, ascensores y cristales","Baños, gimnasio y restaurante"],"Olmo Garre, Cap. 7");
-  f.appendChild(h("p",{text:"Por el lobby pasan todos los que entran al hotel, sea cual sea el motivo. Lobby y foyer son el escaparate."}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Las zonas nobles (Olmo Garre)"}));
+  f.appendChild(h("p",{text:"Por el lobby pasan todos los que entran al hotel, sea cual sea el motivo. Lobby y foyer: el escaparate."}));
   f.appendChild(h("div",{class:"grid2"},
     box("Recorridos fijos y repasos todo el día",["Una limpiadora pasa por las mismas zonas a horarios definidos, porque se ensucian todo el tiempo"]),
     box("La limpieza a fondo, de noche",["Se hace cuando no hay huéspedes circulando, para no molestar ni dejar pisos mojados"]),
@@ -1445,21 +1500,22 @@ function vU7(){
   f.appendChild(h("h4",{class:"sub-h",text:"Limpieza y mantenimiento de pisos del lobby"}));
   f.appendChild(h("div",{class:"rule"},h("span",null,h("b",{text:"Cartel de piso mojado:"})," obligatorio"),h("span",null,h("b",{text:"En dos direcciones,"})," cada día desde otro lado"),h("span",null,h("b",{text:"Dos cubos:"})," uno de agua limpia, otro para la sucia")));
   f.appendChild(h("p",{text:"Primero se aspira o se barre con máquina, para no desplazar el polvo. A fondo, de noche; de día, mopa. Si llueve, se friega al momento. Las alfombras de acceso, siempre limpias."}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Limpieza de alfombras, ascensores y cristales"}));
   f.appendChild(h("div",{class:"grid2"},
-    box("Alfombras",["Las que más se gastan","Las buenas van en seco: hay que retirarlas para limpiarlas, por eso se prevé su sustitución (tener repuesto)"]),
-    box("Ascensores",["Se paran de a uno, en un piso tranquilo. Nunca varios juntos","Se repasan las huellas"]),
+    box("Alfombras",["Las que más se gastan. Las buenas van en seco: hay que tener repuesto","Las alfombras de calidad hay que retirarlas para limpiarlas: por eso se prevé su sustitución"]),
+    box("Ascensores",["Se paran de a uno, en un piso tranquilo. Nunca varios juntos","En los ascensores se repasan las huellas"]),
     box("Cristales",["Puertas de acceso: todo el día. El resto, a primera hora","Los cristales interiores los hacen valets o empresas"])));
-  f.appendChild(h("h4",{class:"sub-h",text:"Baños públicos, gimnasio y restaurante"}));
+  f.appendChild(h("h4",{class:"sub-h",text:"Limpieza de baños públicos, gimnasio y restaurante"}));
   f.appendChild(h("div",{class:"grid2"},
     box("Baños públicos",["Bactericida, guantes y dispensadores siempre llenos","Son de uso intensivo y compartido: el riesgo de contagio es mayor que en una habitación","Se tratan como los de habitación, con repasos muy frecuentes"]),
-    box("Gimnasio",["Equipos, espejos y toallas usadas","El sudor queda en manijas y bancos: se desinfectan varias veces por día","Si no hay personal fijo, se cambian las toallas"]),
-    box("Restaurante",["Tras cada servicio: después del desayuno, del almuerzo y de la cena, antes de volver a armar las mesas","Las sillas se desmanchan a diario y el suelo se aspira o se mopea"]),
-    box("Los No",["Nunca se barre el restaurante: el polvo contamina la comida","Nunca se paran varios ascensores juntos"])));
+    box("Gimnasio",["Equipos, espejos y toallas usadas","El sudor queda en manijas y bancos; se desinfectan varias veces por día","En el gimnasio se cambian las toallas si no hay personal fijo"]),
+    box("Restaurante",["Tras cada servicio. Nunca se barre: el polvo contamina la comida","Después del desayuno, del almuerzo y de la cena, antes de volver a armar las mesas","Las sillas se desmanchan a diario y el suelo se aspira o se mopea"])));
 
   secHead(f,"7.3","Planillas del sector",["Las planillas del sector","Planilla de tareas de clase","La planilla mensual","La constancia"],"Clase y Simón");
+  f.appendChild(h("h4",{class:"sub-h",text:"Planillas del sector de Áreas Públicas"}));
   f.appendChild(h("div",{class:"grid2"},
     sheet("Baño planta baja · Control","Ejemplo de clase",table(["Hora","Limpió","Firma"],[["09:00","Marta","M.G."],["10:00","Marta","M.G."],["11:00","Luis","L.R."],["12:00","",""]],true),"El huésped ve cuándo y quién."),
-    box("Las planillas del sector",["Planilla firmada por zona: registro diario con horario y responsable","Check list: el supervisor revisa contra el estándar (iluminación, olores, pisos, vidrios, mobiliario e insumos)","Rutinas: qué se hace cada hora, día o mes","Reporte de áreas: como el reporte de pisos de la mucama","Órdenes a Mantenimiento y Lost & Found","También se controla a las empresas externas"])));
+    box("Las planillas del sector",["La planilla firmada del baño es un registro diario por zona con horario y responsable","Check list: el supervisor revisa contra el estándar. Revisa iluminación, olores, pisos, vidrios, mobiliario e insumos","Rutinas: qué se hace cada hora, día o mes","Reporte de áreas: como el reporte de pisos de la mucama","Órdenes a Mantenimiento y Lost & Found","También se controla a las empresas externas"])));
   f.appendChild(h("h4",{class:"sub-h",text:"Reporte de áreas públicas: turno de 6 a 14"}));
   f.appendChild(sheet("Reporte de áreas públicas · Turno mañana","Ejemplo de clase",table(["Hora","Zonas"],[["06:00","Desayunador, baños, escaleras, ascensores y salas de reuniones"],["09:00","Vereda"],["10:00","Subsuelo: vestuarios, oficinas, comedor de personal"],["11:00","Restaurante y sus baños"],["12:30","Comida"],["13:00","Repaso del lobby y basura de Recepción"]],true),
     "Detalle: a las 6, también sala de computadoras, baños de oficinas y 4 salas de reuniones (llaves a Housekeeping); a las 10, segundo subsuelo con oficinas de Mantenimiento, A&B y Housekeeping, pasillos y ascensores de carga. Salida: 14 h."));
