@@ -44,7 +44,7 @@ Desde el 2/11/2026 la app es un **reflejo de las presentaciones de clase**: una 
 | Áreas públicas (`areas`) | Unidad 7, § 7.1 a 7.3, y su síntesis. | `vU7`, `U7` |
 | Repaso (`repaso`) | Preguntas de repaso filtrables por unidad o sección (con «Todas las unidades», 25 al azar por vuelta), práctica de códigos y «Ordená los pasos» (ocupada, salida, turn down, baño, cama, recorrido de la ropa, lavado de ropa muy sucia, ropa del huésped, rutina de la brigada). | `vRep`, `QUIZ`, `PARTS`, `SECS`, `orderGame` |
 
-Componentes de las unidades nuevas: `flow` (pasos con flechas), `org` (organigrama), `hbars` (barras horizontales), `stackRow` (barra apilada), `calc` (calculadora con campos numéricos), `sheet` (planilla de ejemplo), `checks` (casillas guardadas), `amp()` (marca de diapositiva de ampliación).
+Componentes de las unidades nuevas: `flow` (pasos con flechas), `org` (organigrama), `hbars` (barras horizontales), `stackRow` (barra apilada), `calc` (calculadora con campos numéricos), `sheet` (planilla de ejemplo), `checks` (casillas guardadas), `amp()` (marca «Diapositiva violeta»), `POST_SVG` (figuras de postura de 5.8).
 
 Las preguntas de repaso están en `QUIZ`: las de la Unidad 6 (I y II) y, desde el 27/11/2026, 73 más de las Unidades 5, 6 (III) y 7, redactadas a partir del documento de la cátedra «Preguntas de repaso HK – Unidades 5 a 7». Cada pregunta lleva `s` (la sección); la unidad se deduce de la sección.
 
