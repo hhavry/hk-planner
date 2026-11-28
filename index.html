@@ -1079,7 +1079,7 @@ function vU5(){
     ["Maestra de sector","Varios pisos","Gobernanta","Supervisa los pisos de su sector"],
     ["Gran maestra","Todo el hotel","Ama de Llaves","Copia en Recepción para emergencias"]],true)));
   f.appendChild(h("h4",{class:"sub-h",text:"Llaves maestras: quién las usa y cómo (Simón)"}));
-  f.appendChild(table(["Llave","Quién y cómo"],[["Mucama · maestra de piso","La retira al inicio del turno en la oficina del Ama de Llaves, con su reporte, y la devuelve al final a la gobernanta, firmando el registro de llaves"],["Maestra de sector","La gobernanta; también Mantenimiento o el valet para tareas puntuales, siempre con registro"],["Gran maestra","Ama de Llaves, con copias en Recepción (gerente de turno o nocturno), Seguridad y Gerencia General. Abre incluso con doble vuelta: su uso queda registrado"]],true));
+  f.appendChild(table(["Llave","Quién y cómo"],[["Mucama · maestra de piso","La retira al inicio del turno en la oficina del Ama de Llaves, con su reporte, y la devuelve al final a la gobernanta, firmando el registro de llaves"],["Maestra de sector","La gobernanta; también Mantenimiento o el valet para tareas puntuales, siempre con registro"],["Gran maestra","Ama de Llaves, con copias en Recepción (gerente de turno o nocturno), Seguridad y Gerencia General. No abre si el huésped puso el seguro (la que abre aunque esté puesto es la de emergencia, 6.10). Su uso queda registrado"]],true));
   f.appendChild(h("div",{style:"margin-top:10px"},box("Reglas generales",["Ninguna maestra sale del hotel ni se presta","Su pérdida se informa de inmediato: obliga a recodificar las cerraduras","El Ama de Llaves es la responsable directa de las maestras y lleva al día el inventario general del departamento"])));
   f.appendChild(h("div",{class:"row",style:"margin-top:10px"},linkBtn("Ver la jerarquía de llaves de 6.10","gestion",sid("6.10"))));
 
@@ -1140,7 +1140,7 @@ function vU5(){
   f.appendChild(h("h4",{class:"sub-h",text:"Terminología operativa común entre Recepción y Pisos (Olmo Garre)"}));
   f.appendChild(wide(480,table(["Sigla","En inglés","Significado"],[
     ["OCC","Occupied","Ocupada, con cliente instalado"],["SO","Stayover","No sale en el día"],["VD · SNA","On change","El cliente se fue; está sucia"],["VR","Vacant and ready","Desocupada y limpia"],
-    ["OOO","Out of order","Bloqueada"],["RS","Room status","Estado de las habitaciones"],["DND · NM","Do not disturb","No molestar"],["SLO","Sleep out","No durmió en la habitación"],
+    ["OOO","Out of order","Bloqueada"],["RS","Refused service","Rechazó el servicio; se registra"],["DND · NM","Do not disturb","No molestar"],["SLO","Sleep out","No durmió en la habitación"],
     ["EA","Early arrival","Llegada temprana"],["COMP","Complimentary","Sin cargo"],["LO","Lock-out","Se bloquea la cerradura: debe pasar por Recepción"],["SKP","Skipper","Se va sin pagar"]],true)));
   f.appendChild(h("p",{class:"lead",style:"margin-top:8px",text:"Algunas siglas varían según el hotel y el PMS."}));
   f.appendChild(h("div",{class:"row",style:"margin-top:8px"},linkBtn("Ver el código de habitaciones (6.2)","gestion",sid("6.2"))));
