@@ -637,7 +637,7 @@ function vU1(){
     box("En el PMS (Opera)",["Quick Change Room Status: la gobernanta carga Dirty, Clean o Inspected","Room Discrepancies: pone lo que verificó, HK Status (vacía u ocupada) y HK Persons (cuántas personas vio)","Reportes: Room Discrepancy y Housekeeping Discrepancy Report"])));
   var dh=h("div"), db=h("button",{class:"btn",type:"button","aria-expanded":"false",onclick:function(){showDisc=!showDisc;dd();}});
   function dd(){ dh.textContent=""; db.textContent=showDisc?"Cerrar el ejemplo":"Abrir el ejemplo de discrepancias"; db.setAttribute("aria-expanded",String(showDisc)); if(!showDisc) return;
-    var rows=[["501","OC 02","OC 02","—"],["502","VL","VL","—"],["503","IS","L","Revisada 22.10 hs"],["504","OC 02 Cx","OC 01","Discrepancia: 2 pax y cama extra"],["505","SNA","OC 01","Discrepancia: salida no registrada"],["506","NM","OC 01","Cartel desde 14 hs"],["507","B","B","Pérdida en baño → Mantenimiento"]];
+    var rows=[["501","OC 02","OC 02","—"],["502","VL","VL","—"],["503","IS","L","Revisada 22.10 hs"],["504","OC 02 Cx","OC 01","Discrepancia: 2 pax y cama extra"],["505","SNA","OC 01","Discrepancia: Recepción no registró la salida"],["506","NM","OC 01","Cartel desde 14 hs"],["507","B","B","Pérdida en baño → Mantenimiento"]];
     dh.appendChild(h("div",{class:"sheet"},h("div",{class:"sh-top"},h("strong",{text:"Hotel ejemplo · Housekeeping"}),h("span",{class:"tag",text:"Ejemplo de clase · datos ficticios"})),
       h("div",{class:"sh-title",text:"Reporte de piso · Piso 5"}),h("div",{class:"sh-meta"},h("span",{text:"Fecha: 15/10"}),h("span",{text:"Turno: tarde · 23 hs"})),
       wide(480,table(["Hab.","Pisos","Recepción","Observaciones"],rows,true)),
